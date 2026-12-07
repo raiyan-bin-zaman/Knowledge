@@ -1,259 +1,173 @@
 #include <stdio.h>
 
-void g14_1(void);  void e14_1(void);  void e14_2(void);
-void m14_1(void);  void m14_2(void);  void m14_3(void);
-void c14_1(void);  void c14_2(void);
+#define MY_N 4567 /* replace with digits 4 to 7 of your own ID */
 
-void read_marks(int a[], int n);
-double average(const int a[], int n);
-void report(const int a[], int n);
-void bump(int *cellp);
-int doubled(int value);
-void print_array(const int a[], int n);
-int total(const int a[], int n);
+//E15.1
+void e15_1(void)
+{
+    int a[10], i, target, count = 0, first = -1, last = -1;
+
+    printf("Enter ten integers: ");
+    for (i = 0; i < 10; i++)
+        scanf("%d", &a[i]);
+    printf("Enter target: ");
+    scanf("%d", &target);
+
+    for (i = 0; i < 10; i++) {
+        if (a[i] == target) {
+            if (count == 0)
+                first = i;
+            last = i;
+            count++;
+        }
+    }
+
+    if (count == 0)
+        printf("Target %d does not occur.\n", target);
+    else
+        printf("Target %d occurs %d time(s).\n", target, count);
+    printf("First subscript: %d\n", first);
+    printf("Last subscript: %d\n", last);
+}
+
+//M15.1
+void print_marks(const int a[], int n)
+{
+    int i;
+    for (i = 0; i < n; i++)
+        printf("%d ", a[i]);
+    printf("\n");
+}
+
+void m15_1(void)
+{
+    int marks[8] = {72, 85, 91, 64, 78, 88, 55, 69};
+    int n = 8, i, j, maxpos, temp;
+
+    printf("\nM15.1 original: ");
+    print_marks(marks, n);
+
+    for (i = 0; i < n - 1; i++) {
+        maxpos = i;
+        for (j = i + 1; j < n; j++)
+            if (marks[j] > marks[maxpos])
+                maxpos = j;
+        temp = marks[i];
+        marks[i] = marks[maxpos];
+        marks[maxpos] = temp;
+        printf("After pass %d: ", i + 1);
+        print_marks(marks, n);
+    }
+
+    printf("Median = %.1f (average of %d and %d)\n",
+           (marks[n / 2 - 1] + marks[n / 2]) / 2.0,
+           marks[n / 2 - 1], marks[n / 2]);
+}
+
+//M15.2
+int binary_search(const int a[], int n, int key, int *probes)
+{
+    int lo = 0, hi = n - 1, mid;
+
+    *probes = 0;
+    while (lo <= hi) {
+        mid = (lo + hi) / 2;
+        (*probes)++;
+        if (a[mid] == key)
+            return mid;
+        else if (a[mid] < key)
+            lo = mid + 1;
+        else
+            hi = mid - 1;
+    }
+    return lo;
+}
+
+void m15_2(void)
+{
+    int a[8] = {10, 20, 30, 40, 50, 60, 70, 80};
+    int keys[4] = {10, 40, 45, 99};
+    int k, pos, probes, found;
+
+    printf("\nM15.2 sorted array: ");
+    print_marks(a, 8);
+
+    for (k = 0; k < 4; k++) {
+        pos = binary_search(a, 8, keys[k], &probes);
+        found = (pos < 8 && a[pos] == keys[k]);
+        if (found)
+            printf("Value %d found at subscript %d, probes = %d\n", keys[k], pos, probes);
+        else
+            printf("Value %d absent, belongs at subscript %d, probes = %d\n", keys[k], pos, probes);
+    }
+}
+
+//C15.1
+void print_rows(const int id[], const int mark[], const int present[], int n)
+{
+    int i;
+    printf("id   mark present\n");
+    for (i = 0; i < n; i++)
+        printf("%d %4d %4d\n", id[i], mark[i], present[i]);
+}
+
+void best_among_present(const int id[], const int mark[], const int present[], int n)
+{
+    int i, best = -1;
+
+    for (i = 0; i < n; i++)
+        if (present[i] >= 8 && (best == -1 || mark[i] > mark[best]))
+            best = i;
+
+    if (best == -1)
+        printf("No student with present >= 8.\n");
+    else
+        printf("Highest mark among present >= 8: %d (id %d)\n", mark[best], id[best]);
+}
+
+void c15_1(void)
+{
+    int n = 6, i, j, maxpos, temp;
+    int id[6]      = {1021, 2045, MY_N, 3310, 4172, 5098};
+    int mark[6]    = {  72,   85,   88,   64,   78,   91};
+    int present[6] = {   7,   10,    8,    9,    6,    8};
+
+    printf("\nC15.1 HALF-SORTED (only present sorted):\n");
+    for (i = 0; i < n - 1; i++) {
+        maxpos = i;
+        for (j = i + 1; j < n; j++)
+            if (present[j] > present[maxpos])
+                maxpos = j;
+        temp = present[i];
+        present[i] = present[maxpos];
+        present[maxpos] = temp;
+    }
+    print_rows(id, mark, present, n);
+    best_among_present(id, mark, present, n);
+
+    id[0] = 1021; id[1] = 2045; id[2] = MY_N; id[3] = 3310; id[4] = 4172; id[5] = 5098;
+    mark[0] = 72; mark[1] = 85; mark[2] = 88; mark[3] = 64; mark[4] = 78; mark[5] = 91;
+    present[0] = 7; present[1] = 10; present[2] = 8; present[3] = 9; present[4] = 6; present[5] = 8;
+
+    printf("\nC15.1 FIXED (all three in step):\n");
+    for (i = 0; i < n - 1; i++) {
+        maxpos = i;
+        for (j = i + 1; j < n; j++)
+            if (present[j] > present[maxpos])
+                maxpos = j;
+        temp = present[i]; present[i] = present[maxpos]; present[maxpos] = temp;
+        temp = id[i];      id[i]      = id[maxpos];      id[maxpos]      = temp;
+        temp = mark[i];    mark[i]    = mark[maxpos];    mark[maxpos]    = temp;
+    }
+    print_rows(id, mark, present, n);
+    best_among_present(id, mark, present, n);
+}
 
 int main(void)
 {
-    int choice;
-
-    printf("1 G14.1  2 E14.1  3 E14.2  4 M14.1\n");
-    printf("5 M14.2  6 M14.3  7 C14.1  8 C14.2\n");
-    printf("Choose: ");
-    scanf("%d", &choice);
-
-    switch (choice) {
-    case 1: g14_1(); break;
-    case 2: e14_1(); break;
-    case 3: e14_2(); break;
-    case 4: m14_1(); break;
-    case 5: m14_2(); break;
-    case 6: m14_3(); break;
-    case 7: c14_1(); break;
-    case 8: c14_2(); break;
-    default: printf("No such task\n");
-    }
+    e15_1();
+    m15_1();
+    m15_2();
+    c15_1();
     return 0;
 }
-
-//G14.1
-#define SIZE 6
-void g14_1(void)
-{
-    int marks[SIZE];
-    int i, small;
-
-    printf("Enter %d marks: ", SIZE);
-    for (i = 0; i < SIZE; i++)
-        scanf("%d", &marks[i]);
-
-    small = marks[0];
-    for (i = 1; i < SIZE; i++)
-        if (marks[i] < small) small = marks[i];
-    printf("smallest %d\n", small);
-}
-#undef SIZE
-
-//E14.1
-#define SIZE 6
-void e14_1(void)
-{
-    int a[SIZE];
-    int i;
-
-    printf("Enter %d integers: ", SIZE);
-    for (i = 0; i < SIZE; i++)
-        scanf("%d", &a[i]);
-
-    for (i = 0; i < SIZE; i++)
-        printf("%d ", a[i]);
-    printf("\n");
-
-    for (i = SIZE - 1; i >= 0; i--)
-        printf("%d ", a[i]);
-    printf("\n");
-}
-#undef SIZE
-
-//E14.2
-#define SIZE 4
-void e14_2(void)
-{
-    int digit[SIZE];
-    int n, i, sum = 0;
-
-    printf("Enter your N (digits 4 to 7 of your ID): ");
-    scanf("%d", &n);
-
-    for (i = SIZE - 1; i >= 0; i--) {
-        digit[i] = n % 10;
-        n = n / 10;
-    }
-
-    for (i = 0; i < SIZE; i++) {
-        printf("%d ", digit[i]);
-        sum = sum + digit[i];
-    }
-    printf("\nsum of digits %d\n", sum);
-}
-#undef SIZE
-
-//M14.1
-/* Two passes: the average is unknown until every mark has been read,
-   so the marks must be kept to compare against it afterwards. */
-#define SIZE 8
-void m14_1(void)
-{
-    int marks[SIZE];
-    int i, sum = 0;
-    double avg;
-
-    printf("Enter %d marks: ", SIZE);
-    for (i = 0; i < SIZE; i++) {
-        scanf("%d", &marks[i]);
-        sum = sum + marks[i];
-    }
-    avg = (double) sum / SIZE;
-    printf("average %.2f\n", avg);
-
-    for (i = 0; i < SIZE; i++) {
-        if (marks[i] > avg)
-            printf("%d ABOVE\n", marks[i]);
-        else
-            printf("%d BELOW\n", marks[i]);
-    }
-}
-
-//M14.2
-void m14_2(void)
-{
-    int marks[SIZE];
-
-    read_marks(marks, SIZE);
-    report(marks, SIZE);
-}
-#undef SIZE
-
-void read_marks(int a[], int n)
-{
-    int i;
-
-    printf("Enter %d marks: ", n);
-    for (i = 0; i < n; i++)
-        scanf("%d", &a[i]);
-}
-
-double average(const int a[], int n)
-{
-    int i, s = 0;
-
-    for (i = 0; i < n; i++)
-        s = s + a[i];
-    return (double) s / n;
-}
-
-void report(const int a[], int n)
-{
-    int i;
-    double avg = average(a, n);
-
-    printf("average %.2f\n", avg);
-    for (i = 0; i < n; i++) {
-        if (a[i] > avg)
-            printf("%d ABOVE\n", a[i]);
-        else
-            printf("%d BELOW\n", a[i]);
-    }
-}
-
-//M14.3
-/* sizeof is fixed at compile time: it is the capacity, not the count. */
-#define SIZE 20
-void m14_3(void)
-{
-    int marks[SIZE];
-    int count = 0, value, i, sum = 0;
-
-    printf("Enter marks (negative to stop, max %d): ", SIZE);
-    while (count < SIZE && scanf("%d", &value) == 1 && value >= 0) {
-        marks[count] = value;
-        count++;
-    }
-
-    for (i = 0; i < count; i++)
-        sum = sum + marks[i];
-
-    printf("count %d\n", count);
-    if (count > 0)
-        printf("average %.2f\n", (double) sum / count);
-    else
-        printf("average undefined (no marks)\n");
-    printf("sizeof array %d bytes\n", (int) sizeof(marks));
-}
-#undef SIZE
-
-//C14.1
-/* bump got the address of the cell, so *cellp is the caller's cell.
-   doubled got a copy of the value, so the cell is untouched. */
-#define SIZE 5
-void bump(int *cellp)
-{
-    *cellp = *cellp + 1;
-}
-
-int doubled(int value)
-{
-    return 2 * value;
-}
-
-void print_array(const int a[], int n)
-{
-    int i;
-
-    for (i = 0; i < n; i++)
-        printf("%d ", a[i]);
-    printf("\n");
-}
-
-void c14_1(void)
-{
-    int a[SIZE] = {10, 20, 30, 40, 50};
-
-    printf("start: ");
-    print_array(a, SIZE);
-
-    bump(&a[2]);
-    printf("after bump(&a[2]): ");
-    print_array(a, SIZE);
-
-    printf("doubled(a[2]) returns %d\n", doubled(a[2]));
-    printf("after doubled(a[2]): ");
-    print_array(a, SIZE);
-}
-#undef SIZE
-
-//C14.2
-/* Faults fixed: total(values) -> total(values, SIZE) [build stopped];
-   loop 1..SIZE -> 0..SIZE-1 [nothing]; a[0] = 0 removed [nothing];
-   const added to the parameter [would stop the build if a[0] = 0 stayed]. */
-#define SIZE 5
-int total(const int a[], int n)
-{
-    int i, s = 0;
-
-    for (i = 0; i < n; i++)
-        s = s + a[i];
-    return s;
-}
-
-void c14_2(void)
-{
-    int values[SIZE] = {10, 20, 30, 40, 50};
-    int i;
-
-    for (i = 0; i < SIZE; i++)
-        printf("%d ", values[i]);
-    printf("\n");
-
-    printf("total %d\n", total(values, SIZE));
-}
-#undef SIZE
