@@ -1,173 +1,282 @@
+/* Lab 17 - Strings. Compile: gcc -Wall -Wextra -o main main.c */
 #include <stdio.h>
+#include <string.h>
 
-#define MY_N 4567 /* replace with digits 4 to 7 of your own ID */
+/* Student ID: N = digits 4 to 7. Replace with your own ID. */
+#define ID_LEN 10
+#define ID_SIZE (ID_LEN + 1)
+#define STUDENT_ID "2411234567"
 
-//E15.1
-void e15_1(void)
-{
-    int a[10], i, target, count = 0, first = -1, last = -1;
+#define NAME_LEN 40
+#define NAME_SIZE (NAME_LEN + 1)
 
-    printf("Enter ten integers: ");
-    for (i = 0; i < 10; i++)
-        scanf("%d", &a[i]);
-    printf("Enter target: ");
-    scanf("%d", &target);
+#define TEXT_LEN 26
+#define TEXT_SIZE (TEXT_LEN + 1)
+#define TEXT_VALUE "Programming Language I Lab"
 
-    for (i = 0; i < 10; i++) {
-        if (a[i] == target) {
-            if (count == 0)
-                first = i;
-            last = i;
-            count++;
-        }
-    }
+#define SMALL_LEN 9
+#define SMALL_SIZE (SMALL_LEN + 1)
+#define BIG_LEN 40
+#define BIG_SIZE (BIG_LEN + 1)
 
-    if (count == 0)
-        printf("Target %d does not occur.\n", target);
-    else
-        printf("Target %d occurs %d time(s).\n", target, count);
-    printf("First subscript: %d\n", first);
-    printf("Last subscript: %d\n", last);
-}
+#define JOIN_BIG_LEN 39
+#define JOIN_BIG_SIZE (JOIN_BIG_LEN + 1)
+#define JOIN_SMALL_LEN 11
+#define JOIN_SMALL_SIZE (JOIN_SMALL_LEN + 1)
+#define JOIN_FIRST "Adams"
+#define JOIN_ADD ", John Quincy"
 
-//M15.1
-void print_marks(const int a[], int n)
+#define LINE_LEN 100
+#define LINE_SIZE (LINE_LEN + 1)
+#define WORD_MAX 20
+#define WORD_LEN 20
+#define WORD_SIZE (WORD_LEN + 1)
+
+/* Reads one line with fgets, cuts off the newline, discards any overflow. */
+static int read_line(char buf[], int size)
 {
     int i;
-    for (i = 0; i < n; i++)
-        printf("%d ", a[i]);
+    int c;
+    int found = 0;
+
+    if (fgets(buf, size, stdin) == NULL) {
+        buf[0] = '\0';
+        return 0;
+    }
+    for (i = 0; buf[i] != '\0'; i++) {
+        if (buf[i] == '\n') {
+            buf[i] = '\0';
+            found = 1;
+            break;
+        }
+    }
+    if (!found) {
+        while ((c = getchar()) != '\n' && c != EOF) {
+        }
+    }
+    return 1;
+}
+
+static void flush_line(void)
+{
+    int c;
+
+    while ((c = getchar()) != '\n' && c != EOF) {
+    }
+}
+
+//M17.1
+void safe_copy(char dest[], const char source[], int dest_size)
+{
+    if (dest_size <= 0) {
+        return;
+    }
+    strncpy(dest, source, dest_size - 1);
+    dest[dest_size - 1] = '\0';
+}
+
+static void m17_1(const char text[])
+{
+    char small[SMALL_SIZE];
+    char big[BIG_SIZE];
+
+    safe_copy(small, text, SMALL_SIZE);
+    printf("dest of %d bytes: [%s] strlen=%zu\n", SMALL_SIZE, small, strlen(small));
+    safe_copy(big, text, BIG_SIZE);
+    printf("dest of %d bytes: [%s] strlen=%zu\n", BIG_SIZE, big, strlen(big));
+}
+
+//M17.2
+static void show_piece(const char text[], int start, int length)
+{
+    char piece[TEXT_SIZE];
+    int len = (int)strlen(text);
+
+    if (start < 0 || length < 0 || start > len || length > len - start) {
+        printf("refused: start %d, length %d runs outside the text (length %d)\n",
+               start, length, len);
+        return;
+    }
+    strncpy(piece, &text[start], length);
+    piece[length] = '\0';
+    printf("start %d, length %d: [%s]\n", start, length, piece);
+}
+
+static void m17_2(const char text[], int N)
+{
+    int k = N % (int)strlen(text);
+    int start;
+    int length;
+
+    printf("N = %d, strlen = %zu, k = %d\n", N, strlen(text), k);
+    show_piece(text, k, 4);
+    printf("Enter start position and length: ");
+    if (scanf("%d %d", &start, &length) == 2) {
+        show_piece(text, start, length);
+    } else {
+        printf("refused: two whole numbers are needed\n");
+    }
+    flush_line();
+}
+
+//M17.3
+static void join_demo(char dest[], int dest_size)
+{
+    size_t needed = strlen(JOIN_FIRST) + strlen(JOIN_ADD) + 1;
+
+    safe_copy(dest, JOIN_FIRST, dest_size);
+    if (needed > (size_t)dest_size) {
+        printf("refused: needs %zu bytes, destination has %d; still [%s]\n",
+               needed, dest_size, dest);
+    } else {
+        strcat(dest, JOIN_ADD);
+        printf("joined: [%s] (needs %zu bytes, destination has %d)\n",
+               dest, needed, dest_size);
+    }
+}
+
+static void m17_3(void)
+{
+    char big[JOIN_BIG_SIZE];
+    char small[JOIN_SMALL_SIZE];
+
+    join_demo(big, JOIN_BIG_SIZE);
+    join_demo(small, JOIN_SMALL_SIZE);
+}
+
+//E17.1 and E17.2
+static void e17(int N)
+{
+    char name[NAME_SIZE];
+    int i;
+
+    //E17.1
+    printf("Student %d\n", N);
+    printf("Enter full name: ");
+    read_line(name, NAME_SIZE);
+    printf("[%s] [%-20s] [%20s] strlen=%zu sizeof=%zu\n",
+           name, name, name, strlen(name), sizeof name);
+
+    //E17.2
+    for (i = 0; name[i] != '\0'; i++) {
+        if (name[i] != ' ' && (i == 0 || name[i - 1] == ' ')) {
+            printf("%c. ", name[i]);
+        }
+    }
     printf("\n");
 }
 
-void m15_1(void)
+//C17.1
+static void c17_1(void)
 {
-    int marks[8] = {72, 85, 91, 64, 78, 88, 55, 69};
-    int n = 8, i, j, maxpos, temp;
-
-    printf("\nM15.1 original: ");
-    print_marks(marks, n);
-
-    for (i = 0; i < n - 1; i++) {
-        maxpos = i;
-        for (j = i + 1; j < n; j++)
-            if (marks[j] > marks[maxpos])
-                maxpos = j;
-        temp = marks[i];
-        marks[i] = marks[maxpos];
-        marks[maxpos] = temp;
-        printf("After pass %d: ", i + 1);
-        print_marks(marks, n);
-    }
-
-    printf("Median = %.1f (average of %d and %d)\n",
-           (marks[n / 2 - 1] + marks[n / 2]) / 2.0,
-           marks[n / 2 - 1], marks[n / 2]);
-}
-
-//M15.2
-int binary_search(const int a[], int n, int key, int *probes)
-{
-    int lo = 0, hi = n - 1, mid;
-
-    *probes = 0;
-    while (lo <= hi) {
-        mid = (lo + hi) / 2;
-        (*probes)++;
-        if (a[mid] == key)
-            return mid;
-        else if (a[mid] < key)
-            lo = mid + 1;
-        else
-            hi = mid - 1;
-    }
-    return lo;
-}
-
-void m15_2(void)
-{
-    int a[8] = {10, 20, 30, 40, 50, 60, 70, 80};
-    int keys[4] = {10, 40, 45, 99};
-    int k, pos, probes, found;
-
-    printf("\nM15.2 sorted array: ");
-    print_marks(a, 8);
-
-    for (k = 0; k < 4; k++) {
-        pos = binary_search(a, 8, keys[k], &probes);
-        found = (pos < 8 && a[pos] == keys[k]);
-        if (found)
-            printf("Value %d found at subscript %d, probes = %d\n", keys[k], pos, probes);
-        else
-            printf("Value %d absent, belongs at subscript %d, probes = %d\n", keys[k], pos, probes);
-    }
-}
-
-//C15.1
-void print_rows(const int id[], const int mark[], const int present[], int n)
-{
+    char line[LINE_SIZE];
+    char word[WORD_MAX][WORD_SIZE];
+    char temp[WORD_SIZE];
+    char *token;
+    int count = 0;
+    int longest = 0;
     int i;
-    printf("id   mark present\n");
-    for (i = 0; i < n; i++)
-        printf("%d %4d %4d\n", id[i], mark[i], present[i]);
+    int j;
+
+    printf("Enter a line of words: ");
+    read_line(line, LINE_SIZE);
+
+    token = strtok(line, " \t");
+    while (token != NULL && count < WORD_MAX) {
+        strncpy(word[count], token, WORD_LEN);
+        word[count][WORD_LEN] = '\0';
+        count++;
+        token = strtok(NULL, " \t");
+    }
+    if (count == 0) {
+        printf("no words\n");
+        return;
+    }
+
+    for (i = 0; i < count; i++) {
+        printf("%s %zu\n", word[i], strlen(word[i]));
+        if (strlen(word[i]) > strlen(word[longest])) {
+            longest = i;
+        }
+    }
+    printf("longest: %s\n", word[longest]);
+
+    for (i = 0; i < count - 1; i++) {
+        for (j = i + 1; j < count; j++) {
+            if (strcmp(word[i], word[j]) > 0) {
+                strcpy(temp, word[i]);
+                strcpy(word[i], word[j]);
+                strcpy(word[j], temp);
+            }
+        }
+    }
+    printf("sorted:");
+    for (i = 0; i < count; i++) {
+        printf(" %s", word[i]);
+    }
+    printf("\n");
 }
 
-void best_among_present(const int id[], const int mark[], const int present[], int n)
+//C17.2
+static void c17_2(void)
 {
-    int i, best = -1;
+    char line[LINE_SIZE];
+    const char *command;
+    int k;
 
-    for (i = 0; i < n; i++)
-        if (present[i] >= 8 && (best == -1 || mark[i] > mark[best]))
-            best = i;
-
-    if (best == -1)
-        printf("No student with present >= 8.\n");
-    else
-        printf("Highest mark among present >= 8: %d (id %d)\n", mark[best], id[best]);
-}
-
-void c15_1(void)
-{
-    int n = 6, i, j, maxpos, temp;
-    int id[6]      = {1021, 2045, MY_N, 3310, 4172, 5098};
-    int mark[6]    = {  72,   85,   88,   64,   78,   91};
-    int present[6] = {   7,   10,    8,    9,    6,    8};
-
-    printf("\nC15.1 HALF-SORTED (only present sorted):\n");
-    for (i = 0; i < n - 1; i++) {
-        maxpos = i;
-        for (j = i + 1; j < n; j++)
-            if (present[j] > present[maxpos])
-                maxpos = j;
-        temp = present[i];
-        present[i] = present[maxpos];
-        present[maxpos] = temp;
+    for (;;) {
+        printf("> ");
+        if (!read_line(line, LINE_SIZE)) {
+            break;
+        }
+        if (strncmp(line, "quit", 4) == 0 && line[4] == '\0') {
+            break;
+        }
+        command = NULL;
+        k = 0;
+        if (strncmp(line, "add ", 4) == 0) {
+            command = "add";
+            k = 4;
+        } else if (strncmp(line, "del ", 4) == 0) {
+            command = "del";
+            k = 4;
+        } else if (strncmp(line, "find", 4) == 0 && line[4] == ' ') {
+            command = "find";
+            k = 5;
+        }
+        if (command == NULL) {
+            printf("unknown command\n");
+        } else {
+            while (line[k] == ' ') {
+                k++;
+            }
+            printf("command: %s\n", command);
+            printf("argument: [%s]\n", &line[k]);
+        }
     }
-    print_rows(id, mark, present, n);
-    best_among_present(id, mark, present, n);
-
-    id[0] = 1021; id[1] = 2045; id[2] = MY_N; id[3] = 3310; id[4] = 4172; id[5] = 5098;
-    mark[0] = 72; mark[1] = 85; mark[2] = 88; mark[3] = 64; mark[4] = 78; mark[5] = 91;
-    present[0] = 7; present[1] = 10; present[2] = 8; present[3] = 9; present[4] = 6; present[5] = 8;
-
-    printf("\nC15.1 FIXED (all three in step):\n");
-    for (i = 0; i < n - 1; i++) {
-        maxpos = i;
-        for (j = i + 1; j < n; j++)
-            if (present[j] > present[maxpos])
-                maxpos = j;
-        temp = present[i]; present[i] = present[maxpos]; present[maxpos] = temp;
-        temp = id[i];      id[i]      = id[maxpos];      id[maxpos]      = temp;
-        temp = mark[i];    mark[i]    = mark[maxpos];    mark[maxpos]    = temp;
-    }
-    print_rows(id, mark, present, n);
-    best_among_present(id, mark, present, n);
 }
 
 int main(void)
 {
-    e15_1();
-    m15_1();
-    m15_2();
-    c15_1();
+    char id[ID_SIZE] = STUDENT_ID;
+    char text[TEXT_SIZE] = TEXT_VALUE;
+    int N = 0;
+    int i;
+
+    for (i = 3; i <= 6; i++) {
+        N = N * 10 + (id[i] - '0');
+    }
+
+    e17(N);
+    printf("\n//M17.1\n");
+    m17_1(text);
+    printf("\n//M17.2\n");
+    m17_2(text, N);
+    printf("\n//M17.3\n");
+    m17_3();
+    printf("\n//C17.1\n");
+    c17_1();
+    printf("\n//C17.2\n");
+    c17_2();
     return 0;
 }
