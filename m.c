@@ -1,39 +1,27 @@
-//M17.2
+//M17.1
 #include <stdio.h>
 #include <string.h>
 
-#define TEXT_LEN 26
-#define TEXT_SIZE (TEXT_LEN + 1)
+#define SMALL_LEN 9
+#define SMALL_SIZE (SMALL_LEN + 1)     /* 10 */
+#define BIG_LEN 40
+#define BIG_SIZE (BIG_LEN + 1)
+
+void safe_copy(char dest[], const char source[], int dest_size)
+{
+    strncpy(dest, source, dest_size - 1);
+    dest[dest_size - 1] = '\0';
+}
 
 int main(void)
 {
-    char text[TEXT_SIZE] = "Programming Language I Lab";
-    char piece[TEXT_SIZE];
-    int N = 1234;                      /* digits 4 to 7 of your ID */
-    int len = (int)strlen(text);
-    int k = N % len;
-    int start;
-    int length;
+    char small[SMALL_SIZE];
+    char big[BIG_SIZE];
 
-    if (k + 4 <= len) {
-        strncpy(piece, &text[k], 4);
-        piece[4] = '\0';
-        printf("k = %d: %s\n", k, piece);
-    } else {
-        printf("k = %d: four characters would run past the end\n", k);
-    }
+    safe_copy(small, "Programming Language I Lab", SMALL_SIZE);
+    printf("%s (strlen %zu)\n", small, strlen(small));
 
-    printf("Enter start and length: ");
-    if (scanf("%d %d", &start, &length) != 2) {
-        printf("Invalid input\n");
-        return 0;
-    }
-    if (start < 0 || length < 0 || start > len || length > len - start) {
-        printf("Refused: runs past the end (text length is %d)\n", len);
-    } else {
-        strncpy(piece, &text[start], length);
-        piece[length] = '\0';
-        printf("%s\n", piece);
-    }
+    safe_copy(big, "Programming Language I Lab", BIG_SIZE);
+    printf("%s (strlen %zu)\n", big, strlen(big));
     return 0;
 }
