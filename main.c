@@ -1,282 +1,209 @@
-/* Lab 17 - Strings. Compile: gcc -Wall -Wextra -o main main.c */
+/* CSE 115L - Lab 19 solutions
+ * Compile: gcc -Wall -o lab19 lab19.c
+ * Change MY_ID to your own N (digits 4 to 7 of your ID).
+ */
 #include <stdio.h>
 #include <string.h>
 
-/* Student ID: N = digits 4 to 7. Replace with your own ID. */
-#define ID_LEN 10
-#define ID_SIZE (ID_LEN + 1)
-#define STUDENT_ID "2411234567"
+#define MY_ID 1234567   /* <-- put YOUR OWN N here */
+#define COUNT 5
 
-#define NAME_LEN 40
-#define NAME_SIZE (NAME_LEN + 1)
+typedef struct { char first[12]; char last[12];
+                 int id; double cgpa; } student_t;
 
-#define TEXT_LEN 26
-#define TEXT_SIZE (TEXT_LEN + 1)
-#define TEXT_VALUE "Programming Language I Lab"
-
-#define SMALL_LEN 9
-#define SMALL_SIZE (SMALL_LEN + 1)
-#define BIG_LEN 40
-#define BIG_SIZE (BIG_LEN + 1)
-
-#define JOIN_BIG_LEN 39
-#define JOIN_BIG_SIZE (JOIN_BIG_LEN + 1)
-#define JOIN_SMALL_LEN 11
-#define JOIN_SMALL_SIZE (JOIN_SMALL_LEN + 1)
-#define JOIN_FIRST "Adams"
-#define JOIN_ADD ", John Quincy"
-
-#define LINE_LEN 100
-#define LINE_SIZE (LINE_LEN + 1)
-#define WORD_MAX 20
-#define WORD_LEN 20
-#define WORD_SIZE (WORD_LEN + 1)
-
-/* Reads one line with fgets, cuts off the newline, discards any overflow. */
-static int read_line(char buf[], int size)
+/* ---------- helpers ---------- */
+static void print_table(const student_t list[], int n)
 {
-    int i;
-    int c;
-    int found = 0;
-
-    if (fgets(buf, size, stdin) == NULL) {
-        buf[0] = '\0';
-        return 0;
-    }
-    for (i = 0; buf[i] != '\0'; i++) {
-        if (buf[i] == '\n') {
-            buf[i] = '\0';
-            found = 1;
-            break;
-        }
-    }
-    if (!found) {
-        while ((c = getchar()) != '\n' && c != EOF) {
-        }
-    }
-    return 1;
+    printf("%-12s %-12s %8s %6s\n", "First", "Last", "ID", "CGPA");
+    for (int i = 0; i < n; i++)
+        printf("%-12s %-12s %8d %6.2f\n",
+               list[i].first, list[i].last, list[i].id, list[i].cgpa);
 }
 
-static void flush_line(void)
+/* M19.1: returns a SUBSCRIPT, not a record */
+static int top_student(const student_t list[], int n)
 {
-    int c;
-
-    while ((c = getchar()) != '\n' && c != EOF) {
-    }
+    int best = 0;
+    for (int i = 1; i < n; i++)
+        if (list[i].cgpa > list[best].cgpa)
+            best = i;
+    return best;
 }
 
-//M17.1
-void safe_copy(char dest[], const char source[], int dest_size)
+/* M19.2: sort highest CGPA first, moving whole records */
+static void sort_desc(student_t list[], int n)
 {
-    if (dest_size <= 0) {
-        return;
-    }
-    strncpy(dest, source, dest_size - 1);
-    dest[dest_size - 1] = '\0';
-}
-
-static void m17_1(const char text[])
-{
-    char small[SMALL_SIZE];
-    char big[BIG_SIZE];
-
-    safe_copy(small, text, SMALL_SIZE);
-    printf("dest of %d bytes: [%s] strlen=%zu\n", SMALL_SIZE, small, strlen(small));
-    safe_copy(big, text, BIG_SIZE);
-    printf("dest of %d bytes: [%s] strlen=%zu\n", BIG_SIZE, big, strlen(big));
-}
-
-//M17.2
-static void show_piece(const char text[], int start, int length)
-{
-    char piece[TEXT_SIZE];
-    int len = (int)strlen(text);
-
-    if (start < 0 || length < 0 || start > len || length > len - start) {
-        printf("refused: start %d, length %d runs outside the text (length %d)\n",
-               start, length, len);
-        return;
-    }
-    strncpy(piece, &text[start], length);
-    piece[length] = '\0';
-    printf("start %d, length %d: [%s]\n", start, length, piece);
-}
-
-static void m17_2(const char text[], int N)
-{
-    int k = N % (int)strlen(text);
-    int start;
-    int length;
-
-    printf("N = %d, strlen = %zu, k = %d\n", N, strlen(text), k);
-    show_piece(text, k, 4);
-    printf("Enter start position and length: ");
-    if (scanf("%d %d", &start, &length) == 2) {
-        show_piece(text, start, length);
-    } else {
-        printf("refused: two whole numbers are needed\n");
-    }
-    flush_line();
-}
-
-//M17.3
-static void join_demo(char dest[], int dest_size)
-{
-    size_t needed = strlen(JOIN_FIRST) + strlen(JOIN_ADD) + 1;
-
-    safe_copy(dest, JOIN_FIRST, dest_size);
-    if (needed > (size_t)dest_size) {
-        printf("refused: needs %zu bytes, destination has %d; still [%s]\n",
-               needed, dest_size, dest);
-    } else {
-        strcat(dest, JOIN_ADD);
-        printf("joined: [%s] (needs %zu bytes, destination has %d)\n",
-               dest, needed, dest_size);
-    }
-}
-
-static void m17_3(void)
-{
-    char big[JOIN_BIG_SIZE];
-    char small[JOIN_SMALL_SIZE];
-
-    join_demo(big, JOIN_BIG_SIZE);
-    join_demo(small, JOIN_SMALL_SIZE);
-}
-
-//E17.1 and E17.2
-static void e17(int N)
-{
-    char name[NAME_SIZE];
-    int i;
-
-    //E17.1
-    printf("Student %d\n", N);
-    printf("Enter full name: ");
-    read_line(name, NAME_SIZE);
-    printf("[%s] [%-20s] [%20s] strlen=%zu sizeof=%zu\n",
-           name, name, name, strlen(name), sizeof name);
-
-    //E17.2
-    for (i = 0; name[i] != '\0'; i++) {
-        if (name[i] != ' ' && (i == 0 || name[i - 1] == ' ')) {
-            printf("%c. ", name[i]);
-        }
-    }
-    printf("\n");
-}
-
-//C17.1
-static void c17_1(void)
-{
-    char line[LINE_SIZE];
-    char word[WORD_MAX][WORD_SIZE];
-    char temp[WORD_SIZE];
-    char *token;
-    int count = 0;
-    int longest = 0;
-    int i;
-    int j;
-
-    printf("Enter a line of words: ");
-    read_line(line, LINE_SIZE);
-
-    token = strtok(line, " \t");
-    while (token != NULL && count < WORD_MAX) {
-        strncpy(word[count], token, WORD_LEN);
-        word[count][WORD_LEN] = '\0';
-        count++;
-        token = strtok(NULL, " \t");
-    }
-    if (count == 0) {
-        printf("no words\n");
-        return;
-    }
-
-    for (i = 0; i < count; i++) {
-        printf("%s %zu\n", word[i], strlen(word[i]));
-        if (strlen(word[i]) > strlen(word[longest])) {
-            longest = i;
-        }
-    }
-    printf("longest: %s\n", word[longest]);
-
-    for (i = 0; i < count - 1; i++) {
-        for (j = i + 1; j < count; j++) {
-            if (strcmp(word[i], word[j]) > 0) {
-                strcpy(temp, word[i]);
-                strcpy(word[i], word[j]);
-                strcpy(word[j], temp);
+    for (int i = 0; i < n - 1; i++)
+        for (int j = 0; j < n - 1 - i; j++)
+            if (list[j].cgpa < list[j + 1].cgpa) {
+                student_t tmp = list[j];      /* whole-record swap */
+                list[j] = list[j + 1];
+                list[j + 1] = tmp;
             }
-        }
-    }
-    printf("sorted:");
-    for (i = 0; i < count; i++) {
-        printf(" %s", word[i]);
-    }
-    printf("\n");
 }
 
-//C17.2
-static void c17_2(void)
+/* M19.3: by copy - changes only the local copy */
+static void bump_copy(student_t s) { s.cgpa += 0.10; }
+
+/* M19.3: by pointer - changes the caller's record */
+static void bump_ptr(student_t *s) { s->cgpa += 0.10; }
+
+/* C19.2: address of the matching element INSIDE the caller's array */
+static student_t *find_by_id(student_t list[], int n, int id)
 {
-    char line[LINE_SIZE];
-    const char *command;
-    int k;
-
-    for (;;) {
-        printf("> ");
-        if (!read_line(line, LINE_SIZE)) {
-            break;
-        }
-        if (strncmp(line, "quit", 4) == 0 && line[4] == '\0') {
-            break;
-        }
-        command = NULL;
-        k = 0;
-        if (strncmp(line, "add ", 4) == 0) {
-            command = "add";
-            k = 4;
-        } else if (strncmp(line, "del ", 4) == 0) {
-            command = "del";
-            k = 4;
-        } else if (strncmp(line, "find", 4) == 0 && line[4] == ' ') {
-            command = "find";
-            k = 5;
-        }
-        if (command == NULL) {
-            printf("unknown command\n");
-        } else {
-            while (line[k] == ' ') {
-                k++;
-            }
-            printf("command: %s\n", command);
-            printf("argument: [%s]\n", &line[k]);
-        }
-    }
+    for (int i = 0; i < n; i++)
+        if (list[i].id == id)
+            return &list[i];
+    return NULL;
 }
+
+/* C19.1: second record type with one name field */
+typedef struct { char name[24]; int id; double cgpa; } student2_t;
 
 int main(void)
 {
-    char id[ID_SIZE] = STUDENT_ID;
-    char text[TEXT_SIZE] = TEXT_VALUE;
-    int N = 0;
-    int i;
+    student_t class_list[COUNT] = {
+        { "Liam",   "Smith",  2511001, 3.45 },
+        { "Emma",   "Brown",  2511002, 3.90 },
+        { "Olivia", "Davis",  2511003, 3.70 },
+        { "Noah",   "Wilson", 2511004, 2.95 },
+        { "Ava",    "Miller", 2511005, 3.20 }
+    };
 
-    for (i = 3; i <= 6; i++) {
-        N = N * 10 + (id[i] - '0');
+    /* ===== E19.1 ===== */
+    printf("=== E19.1 ===\n");
+    print_table(class_list, COUNT);
+    printf("sizeof(student_t)      = %zu\n", sizeof(student_t));
+    printf("sum of member sizes    = %zu\n",
+           sizeof class_list[0].first + sizeof class_list[0].last +
+           sizeof class_list[0].id    + sizeof class_list[0].cgpa);
+    printf("Why differ: the compiler adds 4 padding bytes after id so the\n"
+           "double cgpa starts on an 8-byte boundary.\n\n");
+
+    /* ===== E19.2 ===== */
+    printf("=== E19.2 ===\n");
+    student_t sixth;
+    printf("First name: ");  scanf("%11s", sixth.first);
+    printf("Last name: ");   scanf("%11s", sixth.last);
+    sixth.id = MY_ID;        /* your own N as the ID */
+    printf("CGPA: ");        scanf("%lf", &sixth.cgpa);
+    printf("You entered: %s %s %d %.2f\n\n",
+           sixth.first, sixth.last, sixth.id, sixth.cgpa);
+
+    /* ===== M19.1 ===== */
+    printf("=== M19.1 ===\n");
+    double total = 0.0;
+    for (int i = 0; i < COUNT; i++) total += class_list[i].cgpa;
+    double avg = total / COUNT;
+    int above = 0;
+    for (int i = 0; i < COUNT; i++)
+        if (class_list[i].cgpa > avg) above++;
+    int t = top_student(class_list, COUNT);
+    printf("Total %.2f, average %.2f, above average %d\n", total, avg, above);
+    printf("Top: %s %s %.2f\n\n",
+           class_list[t].first, class_list[t].last, class_list[t].cgpa);
+
+    /* ===== M19.2 ===== */
+    printf("=== M19.2 ===\nBefore:\n");
+    print_table(class_list, COUNT);
+    sort_desc(class_list, COUNT);
+    printf("After:\n");
+    print_table(class_list, COUNT);
+    printf("\n");
+
+    /* ===== M19.3 ===== */
+    printf("=== M19.3 ===\n");
+    student_t *liam = find_by_id(class_list, COUNT, 2511001);
+    bump_copy(*liam);
+    printf("After by-copy:    %.2f\n", liam->cgpa);   /* 3.45 */
+    bump_ptr(liam);
+    printf("After by-pointer: %.2f\n\n", liam->cgpa); /* 3.55 */
+
+    /* ===== C19.1 ===== */
+    printf("=== C19.1 ===\n");
+    FILE *fp = fopen("class.txt", "w");
+    if (fp == NULL) { printf("cannot open class.txt\n"); return 1; }
+    for (int i = 0; i < COUNT; i++)
+        fprintf(fp, "%s %s %d %.2f\n", class_list[i].first,
+                class_list[i].last, class_list[i].id, class_list[i].cgpa);
+    fclose(fp);
+
+    student_t back[COUNT];
+    fp = fopen("class.txt", "r");
+    if (fp == NULL) { printf("cannot reopen class.txt\n"); return 1; }
+    for (int i = 0; i < COUNT; i++)
+        if (fscanf(fp, "%11s %11s %d %lf", back[i].first, back[i].last,
+                   &back[i].id, &back[i].cgpa) != 4) {
+            printf("read failed on line %d\n", i + 1);
+            fclose(fp);
+            return 1;
+        }
+    fclose(fp);
+
+    /* member-by-member comparison (never == between records) */
+    int matched = 0;
+    for (int i = 0; i < COUNT; i++) {
+        double d = back[i].cgpa - class_list[i].cgpa;
+        if (strcmp(back[i].first, class_list[i].first) == 0 &&
+            strcmp(back[i].last,  class_list[i].last)  == 0 &&
+            back[i].id == class_list[i].id &&
+            d > -0.005 && d < 0.005)
+            matched++;
+    }
+    printf("Round trip: %d of %d records matched\n", matched, COUNT);
+
+    /* single name[24] version */
+    student2_t two[COUNT];
+    for (int i = 0; i < COUNT; i++) {
+        snprintf(two[i].name, sizeof two[i].name, "%s %s",
+                 class_list[i].first, class_list[i].last);
+        two[i].id = class_list[i].id;
+        two[i].cgpa = class_list[i].cgpa;
     }
 
-    e17(N);
-    printf("\n//M17.1\n");
-    m17_1(text);
-    printf("\n//M17.2\n");
-    m17_2(text, N);
-    printf("\n//M17.3\n");
-    m17_3();
-    printf("\n//C17.1\n");
-    c17_1();
-    printf("\n//C17.2\n");
-    c17_2();
+    /* What happens if the name has a space and we read with %s: */
+    char   line[] = "Liam Smith 2511001 3.45";
+    char   nm[24]; int id = 0; double g = 0;
+    int    got = sscanf(line, "%23s %d %lf", nm, &id, &g);
+    printf("Naive %%s read: got %d of 3 items, name = \"%s\"\n", got, nm);
+    printf("  -> %%s stops at the space, so only \"Liam\" lands in name;\n"
+           "     %%d then tries to read \"Smith\" and fails.\n");
+
+    /* Fix: delimiter between fields and %[^,] for the name */
+    fp = fopen("class2.txt", "w");
+    if (fp == NULL) { printf("cannot open class2.txt\n"); return 1; }
+    for (int i = 0; i < COUNT; i++)
+        fprintf(fp, "%s,%d,%.2f\n", two[i].name, two[i].id, two[i].cgpa);
+    fclose(fp);
+
+    student2_t back2[COUNT];
+    fp = fopen("class2.txt", "r");
+    if (fp == NULL) { printf("cannot reopen class2.txt\n"); return 1; }
+    int ok = 0;
+    for (int i = 0; i < COUNT; i++)
+        if (fscanf(fp, " %23[^,],%d,%lf", back2[i].name,
+                   &back2[i].id, &back2[i].cgpa) == 3)
+            ok++;
+    fclose(fp);
+    printf("Comma-delimited read: %d of %d records read; first = %s\n\n",
+           ok, COUNT, back2[0].name);
+
+    /* ===== C19.2 ===== */
+    printf("=== C19.2 ===\n");
+    int want;
+    printf("ID to find: ");
+    scanf("%d", &want);
+    student_t *p = find_by_id(class_list, COUNT, want);
+    if (p == NULL) {
+        printf("ID %d not found.\n", want);
+    } else {
+        p->cgpa += 0.05;
+        printf("Found and changed: %s %s %d %.2f\n",
+               p->first, p->last, p->id, p->cgpa);
+        print_table(class_list, COUNT);
+    }
+    /* Why the pointer is safe: it points into class_list[] in main,
+     * which still exists after find_by_id returns. In Lab 18 the char
+     * array was a LOCAL of the function and died when it returned. */
     return 0;
 }
